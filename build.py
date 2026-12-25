@@ -11,7 +11,7 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from engine import analysis, yahoo
+from engine import analysis, intel, yahoo
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "site", "data")
@@ -73,6 +73,24 @@ def _merge_quote(H, m):
     return True
 
 
+def _intelligence(uni, hist, stocks, session, as_of, n_expected, log):
+    """Market Intelligence report + its history. A failure here never blocks the snapshot."""
+    cache_path = os.path.join(CACHE, "intel", "history.json")
+    site_path = os.path.join(OUT, "intel_history.json")
+    try:
+        history = _read(cache_path) or _read(site_path) or []
+        manual = (_read(os.path.join(ROOT, "config", "events.json")) or {}).get("events")
+        sector_map = dict(uni["sectorEtfs"], **uni.get("rotationEtfs", {}))
+        report, history = intel.build(hist, stocks, session, as_of, sector_map, {"stocks": n_expected}, history, manual)
+        if not report["duplicate"] or not os.path.exists(site_path) or not os.path.exists(cache_path):
+            _write(cache_path, history)
+            _write(site_path, history)
+        return report
+    except Exception as e:
+        log(f"  ! market intelligence: {e}")
+        return {"version": intel.VERSION, "status": "ERROR", "error": f"{type(e).__name__}: {e}"}
+
+
 def run(fresh=False, log=print):
     t0 = time.time()
     uni = _read(os.path.join(ROOT, "config", "universe.json"))
@@ -80,6 +98,8 @@ def run(fresh=False, log=print):
     macro_syms = [m["s"] for m in uni["macro"]]
     etf_syms = list(uni["sectorEtfs"].values())
     all_syms = list(stock_sec) + macro_syms + etf_syms
+    # Market Intelligence inputs: index ETFs for the regime model, extra ETFs for sector rotation
+    all_syms += [x for x in list(intel.CONFIG["benchmarks"]) + list(uni.get("rotationEtfs", {}).values()) if x not in all_syms]
 
     def load_hist(sym, force=False):
         try:
@@ -164,6 +184,7 @@ def run(fresh=False, log=print):
         "stocks": stocks,
         "agent": {"brief": analysis.brief(stocks, macro, sectors, lists), "lists": lists, "feed": analysis.feed(stocks)},
     }
+    snap["agent"]["intel"] = _intelligence(uni, hist, stocks, snap["session"], as_of, len(stock_sec), log)
     _write(os.path.join(OUT, "snapshot.json"), snap)
     for sym, H in hist.items():
         path = os.path.join(OUT, "hist", safe(sym) + ".json")

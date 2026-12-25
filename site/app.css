@@ -171,6 +171,25 @@ td svg { width: 60px; height: 20px; vertical-align: middle; }
 .brief .hl { font-weight: 600; margin: 0 0 4px; }
 .brief ul { margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: 12.5px; display: grid; gap: 2px; }
 .brief li::before { content: "› "; color: var(--accent); }
+/* market intelligence brief (inside the agent desk summary) */
+.ichips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.brief .iconc { margin: 0 0 4px; color: var(--muted); font-size: 12.5px; }
+.brief .ichg { margin: 0; font-size: 12.5px; }
+.brief .ichg b { font-weight: 500; color: var(--muted); }
+.imore { margin-top: 6px; font-size: 12.5px; }
+.imore summary { cursor: pointer; color: var(--accent); padding: 2px 0; }
+.imore h4 { margin: 12px 0 4px; font: 600 11px var(--mono); letter-spacing: .12em; color: var(--accent); border-top: 1px solid var(--line); padding-top: 8px; }
+.imore h5 { margin: 6px 0 2px; font: 500 12px var(--sans); color: var(--text); }
+.imore p { margin: 0 0 4px; }
+.imore ul { margin: 0 0 4px; }
+.imore li small, .imore .frow small, .irow small { color: var(--dim); font-size: 11.5px; }
+.imore .frow { margin: 0 -10px; width: calc(100% + 20px); }
+.imore .imeth { color: var(--dim); font-size: 11.5px; }
+.itab { margin: 2px 0 6px; }
+.itab th, .itab td { position: static; padding: 2px 6px; font-size: 11.5px; border: 0; background: none; }
+.itab tbody tr { cursor: default; }
+.irow { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; padding: 3px 0; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.irow small:last-child { grid-column: 1 / -1; }
 .tabs { display: flex; gap: 0; overflow-x: auto; border-bottom: 1px solid var(--line); }
 .tabs button {
   background: none; border: 0; border-bottom: 2px solid transparent; padding: 7px 10px; white-space: nowrap;

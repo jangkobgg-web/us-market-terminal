@@ -1,0 +1,5 @@
+{
+  "_note": "Add confirmed scheduled events here (FOMC, CPI, earnings). They appear in the brief when they fall in the next 7 days. Use dates from an official source only.",
+  "_example": {"date": "2027-01-27", "name": "FOMC rate decision", "scope": "ทั้งตลาด", "impact": "ทิศทางดอกเบี้ย", "source": "federalreserve.gov"},
+  "events": []
+}

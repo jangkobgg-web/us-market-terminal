@@ -26,6 +26,7 @@
     "Real Estate": "XLRE",
     "Materials": "XLB"
   },
+  "rotationEtfs": {"Semiconductors": "SMH"},
   "sectors": {
     "Technology": ["AAPL", "MSFT", "NVDA", "AVGO", "ORCL", "CRM", "AMD", "ADBE", "CSCO", "ACN", "IBM", "INTC", "QCOM", "TXN", "NOW", "INTU", "AMAT", "MU", "PLTR", "PANW", "ANET", "LRCX", "KLAC", "ADI", "CRWD", "SNPS"],
     "Communication": ["GOOGL", "META", "NFLX", "DIS", "TMUS", "VZ", "T", "CMCSA"],

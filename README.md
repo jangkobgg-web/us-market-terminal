@@ -43,6 +43,17 @@ Agent เป็นชุดกฎ (rule-based) ใน `engine/analysis.py` ไ�
 - วอลุ่มระหว่างวันยังไม่ครบวัน สัญญาณที่ใช้วอลุ่มจึงเชื่อถือได้หลังตลาดปิด
 - ผลสแกนเป็นการคัดกรองเบื้องต้น ไม่ใช่คำแนะนำการลงทุน
 
+## Market Intelligence (v1.1)
+
+ทุกครั้งที่ข้อมูลอัปเดต `engine/intel.py` จะสร้างบทสรุปตลาดใน Agent Desk: Market Regime, Risk Score 0–100, Sector Rotation,
+ความเคลื่อนไหวผิดปกติรายตัว, สิ่งที่ต้องติดตามสัปดาห์หน้า และสิ่งที่เปลี่ยนจากรายงานก่อนหน้า ทั้งหมดคำนวณด้วยกฎ ไม่ใช้ LLM
+
+- น้ำหนักและเกณฑ์ทั้งหมดอยู่ใน `CONFIG` ต้นไฟล์ `engine/intel.py`
+- ความจำ: `.cache/intel/history.json` (สำเนาที่ `site/data/intel_history.json`) เก็บหนึ่งรายงานต่อวันทำการ
+- เหตุการณ์ที่ยืนยันแล้ว (FOMC, CPI, วันประกาศงบ) ใส่เองได้ที่ `config/events.json` ระบบจะไม่เดาวันที่ให้
+- ทดสอบ: `python3 -m unittest discover -s tests`
+- ทดลองเกณฑ์ใหม่โดยไม่แตะ production: `python3 research/evaluate.py '{"regime_bull": 0.45}'`
+
 ## ปรับแต่ง
 
 - เพิ่ม/ลดหุ้น: แก้ `config/universe.json` (จัดตามกลุ่ม) แล้วรัน `python3 build.py`

@@ -31,7 +31,7 @@
 
   const state = {
     snap: null, by: {}, period: 'chg', tab: 'ideas', sort: { k: 'mcap', dir: -1 },
-    sector: 'ALL', q: '', favOnly: false, fav: new Set(), detail: null, range: 126, hist: {}, hover: null,
+    sector: 'ALL', q: '', favOnly: false, fav: new Set(), detail: null, range: 126, hist: {}, hover: null, briefOpen: false,
   };
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -189,10 +189,56 @@
     return `<button class="idea" data-s="${esc(s.s)}"><div class="r1"><span class="sy">${esc(s.s)}</span><span class="nm">${esc(s.n)}</span><span class="pq">${px(s.px)} <span class="${dir(s.chg)}">${pct(s.chg)}</span></span></div>
       <div class="r2"><span class="sc" title="Agent score">${s.score}</span><span class="tag ${s.v}">${esc(s.vt)}</span>${chips}</div><p class="note">${esc(s.note)}</p></button>`;
   }
+  // ---------- market intelligence brief (rendered inside the Agent Desk summary area) ----------
+  const thTime = (ts) => (ts ? new Intl.DateTimeFormat('th-TH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Bangkok' }).format(new Date(ts * 1000)) : '—');
+  const ul = (items, cls = '') => (items && items.length ? `<ul class="${cls}">${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '');
+  function intelHtml(it) {
+    const r = it.regime, k = it.risk, sec = it.sectors, q = it.quality, ch = it.changes, w = it.watch;
+    const regCls = { BULLISH: 'UP', BEARISH: 'DOWN', SIDEWAYS: 'SIDE' }[r.cls], riskCls = { 'RISK-ON': 'UP', 'RISK-OFF': 'DOWN', NEUTRAL: 'SIDE' }[k.label];
+    const qCls = { FRESH: 'UP', DELAYED: 'TURN', PARTIAL: 'TURN', STALE: 'DOWN', ERROR: 'DOWN' }[q.status] || 'SIDE';
+    const stCls = { STRONG: 'mom', IMPROVING: 'val', RECOVERING: 'rev', WEAKENING: 'rev', WEAK: 'risk' };
+    const idx = Object.entries(r.indices).map(([s, t]) => `<tr><td class="l"><b>${esc(s)}</b></td><td>${t.score > 0 ? '+' : ''}${t.score.toFixed(2)}</td><td class="${dir(t.d50)}">${pct(t.d50, 1)}</td><td class="${dir(t.d200)}">${pct(t.d200, 1)}</td><td class="${dir(t.r63)}">${pct(t.r63, 1)}</td></tr>`).join('');
+    const comps = k.components.map((c) => `<div class="irow"><span>${esc(c.name)} <small>น้ำหนัก ${c.wUsed}%</small></span><span class="sbar"><i><b style="width:${c.score}%"></b></i>${c.score}</span><small>${esc(c.detail)}</small></div>`).join('');
+    const secRow = (n) => { const x = sec.rows.find((y) => y.name === n); return `<li>${esc(n)} <span class="tag ${stCls[x.state]}">${esc(x.th)}</span> <small>1M ${pct(x.r21, 1)} · เทียบ SPY ${pct(x.rel21, 1)}</small></li>`; };
+    const alerts = it.alerts.map((a) => `<button class="frow ${a.cat === 'WEAKNESS WARNING' || a.cat === 'DOWNTREND RISK' ? 'risk' : a.cat === 'UNUSUAL VOLUME' ? '' : 'mom'}" data-s="${esc(a.s)}"><b>${esc(a.s)}</b><span>${esc(a.cond)} <span class="tag">${esc(a.cat)}</span> <span class="tag">${a.severity}</span>${a.isNew ? ' <span class="tag rev">ใหม่</span>' : ''}<small>${esc(a.evidence)}</small><small>${esc(a.why)} ${esc(a.interp)}</small></span></button>`).join('');
+    const evs = w.events.scheduled.map((e) => `<li><b class="mono">${esc(e.date)}</b> ${esc(e.name)}<small> · ${esc(e.impact)} · ที่มา: ${esc(e.source)}</small></li>`).join('');
+    const chg = ch.since ? [['ดีขึ้น', ch.improved], ['แย่ลง', ch.deteriorated], ['โอกาสใหม่', ch.newOpps], ['ความเสี่ยงใหม่', ch.newRisks], ['มุมมองเดิมที่ไม่ยืนยันแล้ว', ch.invalidated], ['ไม่เปลี่ยน', ch.unchanged]].filter((x) => x[1].length).map(([t, l]) => `<h5>${t}</h5>${ul(l)}`).join('') : '';
+    const lr = it.learning;
+    return `<div class="ichips"><span class="tag ${regCls}">ตลาด: ${esc(r.th)}</span><span class="tag ${riskCls}">${esc(k.label)} ${k.score}/100</span><span class="tag">ความมั่นใจ: ${esc(it.confidenceTh)}</span><span class="tag ${qCls}">ข้อมูล: ${esc(q.status)}</span></div>
+      <p class="hl">${esc(it.brief.summary)}</p><p class="iconc">${esc(it.brief.conclusion)}</p>
+      <p class="ichg"><b>เปลี่ยนจากครั้งก่อน${ch.since ? ' (' + dayStr(ch.since) + ')' : ''}:</b> ${esc(ch.summary)}</p>
+      <details id="intelMore" class="imore"><summary>Market Intelligence Brief ฉบับเต็ม และหลักฐานประกอบ</summary>
+        <h4>MARKET REGIME</h4><p>${esc(r.th)} · คะแนน ${r.score > 0 ? '+' : ''}${r.score.toFixed(2)} (ช่วง −1 ถึง +1) · ความมั่นใจ${esc(it.confidenceTh)}</p>
+        <table class="itab"><thead><tr><th class="l">ดัชนี</th><th>คะแนน</th><th>vs EMA50</th><th>vs EMA200</th><th>3 เดือน</th></tr></thead><tbody>${idx}</tbody></table>
+        <h5>หลักฐานสนับสนุน</h5>${ul(r.evidence)}<h5>สัญญาณขัดแย้ง</h5>${ul(r.conflicts) || '<p class="hint">ไม่มี</p>'}
+        <h4>RISK SENTIMENT</h4><p>${esc(k.label)} · ${k.score}/100 · ใช้ข้อมูลได้ ${k.coverage}% ของน้ำหนักทั้งหมด${k.missing.length ? ' · ขาด: ' + esc(k.missing.join(', ')) : ''}</p>${comps}
+        <h4>SECTOR INTELLIGENCE</h4><h5>แข็งแรงที่สุด</h5><ul>${sec.top.map(secRow).join('')}</ul><h5>อ่อนแอที่สุด</h5><ul>${sec.bottom.map(secRow).join('')}</ul><h5>การหมุนกลุ่ม</h5>${ul(sec.observations)}
+        <h4>UNUSUAL MARKET ACTIVITY</h4>${alerts || '<p class="hint">ไม่มีหุ้นที่เข้าเกณฑ์ความเคลื่อนไหวผิดปกติ</p>'}<p class="hint">สัญญาณเหล่านี้ไม่ใช่คำแนะนำซื้อหรือขาย</p>
+        <h4>UPCOMING WEEK</h4><h5>กำหนดการที่ยืนยันได้ (${esc(w.events.window.join(' ถึง '))})</h5>${evs ? `<ul>${evs}</ul>` : '<p class="hint">ไม่มีรายการในช่วงนี้</p>'}<p class="hint">${esc(w.events.coverage)}</p>
+        <h5>ข้อสังเกตจาก agent (วิเคราะห์จากข้อมูล ไม่ใช่กำหนดการ)</h5>${ul(w.observations)}
+        ${chg ? `<h4>WHAT CHANGED SINCE LAST UPDATE</h4>${chg}` : ''}
+        <h4>AGENT CONCLUSION</h4><p>${esc(it.brief.conclusion)}</p>
+        <h4>DATA &amp; METHOD</h4>
+        <ul><li>แหล่งข้อมูล: ${esc(q.provider)}</li><li>เวลาของข้อมูลตลาด: ${thTime(q.dataAsOf)}</li><li>เวลาที่ agent วิเคราะห์: ${thTime(q.analysisAt)}</li>
+        <li>ความครบถ้วน: หุ้น ${esc(q.coverage.stocks)} · ดัชนี ${esc(q.coverage.benchmarks)} · ETF กลุ่ม ${esc(q.coverage.sectorEtfs)} · macro ${esc(q.coverage.macro)}</li>
+        ${q.missing.length ? `<li>ข้อมูลที่ขาด: ${esc(q.missing.join(', '))}</li>` : ''}${q.errors.length ? `<li>ข้อผิดพลาด: ${esc(q.errors.join(' | '))}</li>` : ''}
+        <li>รายงาน ${esc(it.reportId)} · ระเบียบวิธี v${esc(it.version)}</li></ul>
+        ${ul(Object.values(it.methodology), 'imeth')}
+        ${lr ? `<p class="hint">ความจำของ agent: ${lr.reports} รายงาน · ประเมินสัญญาณย้อนหลังแล้ว ${lr.alertsEvaluated} ครั้ง · regime เปลี่ยน ${lr.regimeFlips} ครั้ง. ${esc(lr.note)}</p>${ul(lr.suggestions)}` : ''}
+      </details>`;
+  }
+
   function renderAgent() {
     const a = state.snap.agent, b = a.brief;
-    const rg = $('#regime'); rg.textContent = b.regime; rg.className = 'pill ' + (b.regime === 'RISK-ON' ? 'good' : b.regime === 'RISK-OFF' ? 'bad' : 'warn');
-    $('#brief').innerHTML = `<p class="hl">${esc(b.headline)}</p><ul>${b.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>`;
+    const rg = $('#regime'), it = a.intel && a.intel.regime && a.intel.risk ? a.intel : null;
+    if (it) {   // Market Intelligence v1.1; the older 4-line brief stays as the fallback
+      rg.textContent = `${it.risk.label} ${it.risk.score}`; rg.className = 'pill ' + (it.risk.label === 'RISK-ON' ? 'good' : it.risk.label === 'RISK-OFF' ? 'bad' : 'warn');
+      $('#brief').innerHTML = intelHtml(it);
+      const more = $('#intelMore'); more.open = state.briefOpen; more.ontoggle = () => { state.briefOpen = more.open; };
+    } else {
+      rg.textContent = b.regime; rg.className = 'pill ' + (b.regime === 'RISK-ON' ? 'good' : b.regime === 'RISK-OFF' ? 'bad' : 'warn');
+      $('#brief').innerHTML = `<p class="hl">${esc(b.headline)}</p><ul>${b.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` + (a.intel && a.intel.error ? `<p class="hint">Market Intelligence ไม่พร้อมใช้งาน: ${esc(a.intel.error)}</p>` : '');
+    }
     $('#agentTabs').innerHTML = TABS.map((t) => `<button role="tab" data-v="${t.k}" aria-selected="${t.k === state.tab}">${t.l}<span class="n">${a.lists[t.k].length}</span></button>`).join('');
     const t = TABS.find((x) => x.k === state.tab), list = a.lists[state.tab].map((s) => state.by[s]).filter(Boolean);
     $('#agentList').innerHTML = `<div class="tabdesc">${t.d}</div>` + (list.length ? list.map(ideaRow).join('') : '<div class="empty">วันนี้ไม่มีหุ้นเข้าเกณฑ์นี้</div>');
