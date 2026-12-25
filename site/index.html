@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>US market terminal</title>
+<meta name="claude:search" content="A dark, terminal-style monitor for US stocks, in Thai and English. It shows index and macro quotes, a sector heatmap sized by market cap, a sortable watchlist, sector performance, and candlestick charts with moving averages, RSI and MACD. A rule-based screening agent lists stocks that look interesting, are getting cheap, or are turning up technically. Similar to a trading terminal or stock screener dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true">US</span><span class="brand-name">MARKET TERMINAL</span></div>
+    <form class="cmd" id="cmdForm" autocomplete="off">
+      <label for="cmd" class="cmd-prompt" aria-hidden="true">&gt;</label>
+      <input id="cmd" list="symList" placeholder="พิมพ์ชื่อหุ้น เช่น NVDA แล้วกด Enter" aria-label="ค้นหาหุ้น" spellcheck="false">
+      <datalist id="symList"></datalist>
+      <kbd>/</kbd>
+    </form>
+    <div class="status">
+      <span class="pill" id="mktState">—</span>
+      <span class="pill" id="dataState">—</span>
+      <span class="clock"><span class="lbl">NY</span> <span id="clockNY">--:--:--</span></span>
+      <span class="clock"><span class="lbl">BKK</span> <span id="clockBKK">--:--:--</span></span>
+    </div>
+  </header>
+
+  <section class="macro" id="macro" aria-label="ดัชนีและสินทรัพย์หลัก"></section>
+
+  <main class="grid">
+    <div class="col">
+      <section class="panel" id="heatPanel">
+        <div class="ph">
+          <h2>HEATMAP <span class="th">แผนที่ตลาด</span></h2>
+          <div class="seg" id="periodSeg" role="group" aria-label="ช่วงเวลา"></div>
+        </div>
+        <div class="heat" id="heat"></div>
+        <div class="heat-foot">
+          <span class="scale" id="heatScale"></span>
+          <span class="hint">ขนาดกล่องตามมูลค่าตลาด (บีบสเกลให้ตัวเล็กยังอ่านได้) · คลิกเพื่อดูกราฟ</span>
+        </div>
+      </section>
+
+      <section class="panel" id="watchPanel">
+        <div class="ph">
+          <h2>WATCHLIST <span class="th">รายการหุ้น</span> <span class="count" id="watchCount"></span></h2>
+          <div class="ph-tools">
+            <button class="chipbtn" id="favOnly" aria-pressed="false">★ ที่ติดตาม</button>
+            <select id="sectorSel" aria-label="กรองตามกลุ่ม"></select>
+            <input id="filter" placeholder="กรองชื่อ" aria-label="กรองชื่อหุ้น" spellcheck="false">
+          </div>
+        </div>
+        <div class="tablewrap"><table id="watch"><thead></thead><tbody></tbody></table></div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="panel" id="agentPanel">
+        <div class="ph">
+          <h2>AGENT DESK <span class="th">ผู้ช่วยสแกนหุ้น</span></h2>
+          <span class="pill" id="regime">—</span>
+        </div>
+        <div class="brief" id="brief"></div>
+        <div class="tabs" id="agentTabs" role="tablist"></div>
+        <div class="alist" id="agentList"></div>
+      </section>
+
+      <section class="panel">
+        <div class="ph"><h2>SECTORS <span class="th">กลุ่มอุตสาหกรรม</span></h2><span class="hint" id="sectorPeriod"></span></div>
+        <div class="sectors" id="sectors"></div>
+      </section>
+
+      <section class="panel">
+        <div class="ph"><h2>MOVERS <span class="th">บวก/ลบแรงสุดวันนี้</span></h2></div>
+        <div class="movers" id="movers"></div>
+      </section>
+
+      <section class="panel">
+        <div class="ph"><h2>SIGNAL FEED <span class="th">สัญญาณล่าสุด</span></h2></div>
+        <div class="feed" id="feed"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <span id="asOf"></span>
+    <span>ข้อมูลจาก Yahoo Finance อาจล่าช้า · Agent คัดกรองด้วยกฎทางเทคนิคและ valuation โดยอัตโนมัติ ไม่ใช่คำแนะนำการลงทุน</span>
+  </footer>
+</div>
+
+<aside class="drawer" id="drawer" hidden aria-label="รายละเอียดหุ้น">
+  <div class="d-head">
+    <div class="d-title"><span class="d-sym" id="dSym"></span><span class="d-name" id="dName"></span></div>
+    <button class="chipbtn" id="dFav" aria-pressed="false">★ ติดตาม</button>
+    <button class="chipbtn" id="dClose">ปิด <kbd>Esc</kbd></button>
+  </div>
+  <div class="d-quote" id="dQuote"></div>
+  <div class="d-chartbar">
+    <div class="legend" id="legend"></div>
+    <div class="seg" id="rangeSeg" role="group" aria-label="ช่วงกราฟ"></div>
+  </div>
+  <div class="chartbox"><canvas id="chart"></canvas></div>
+  <div class="d-stats" id="dStats"></div>
+  <div class="d-agent" id="dAgent"></div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+<div class="tip" id="tip" hidden></div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

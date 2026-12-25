@@ -1,0 +1,42 @@
+{
+  "benchmark": "^GSPC",
+  "shareMultiplier": {"BRK-B": 1500},
+  "macro": [
+    {"s": "^GSPC", "n": "S&P 500"},
+    {"s": "^IXIC", "n": "NASDAQ"},
+    {"s": "^DJI", "n": "DOW 30"},
+    {"s": "^RUT", "n": "RUSSELL 2K"},
+    {"s": "^VIX", "n": "VIX"},
+    {"s": "^TNX", "n": "US 10Y"},
+    {"s": "DX-Y.NYB", "n": "DXY"},
+    {"s": "GC=F", "n": "GOLD"},
+    {"s": "CL=F", "n": "WTI OIL"},
+    {"s": "BTC-USD", "n": "BITCOIN"}
+  ],
+  "sectorEtfs": {
+    "Technology": "XLK",
+    "Communication": "XLC",
+    "Consumer Disc.": "XLY",
+    "Consumer Staples": "XLP",
+    "Health Care": "XLV",
+    "Financials": "XLF",
+    "Industrials": "XLI",
+    "Energy": "XLE",
+    "Utilities": "XLU",
+    "Real Estate": "XLRE",
+    "Materials": "XLB"
+  },
+  "sectors": {
+    "Technology": ["AAPL", "MSFT", "NVDA", "AVGO", "ORCL", "CRM", "AMD", "ADBE", "CSCO", "ACN", "IBM", "INTC", "QCOM", "TXN", "NOW", "INTU", "AMAT", "MU", "PLTR", "PANW", "ANET", "LRCX", "KLAC", "ADI", "CRWD", "SNPS"],
+    "Communication": ["GOOGL", "META", "NFLX", "DIS", "TMUS", "VZ", "T", "CMCSA"],
+    "Consumer Disc.": ["AMZN", "TSLA", "HD", "MCD", "NKE", "LOW", "SBUX", "BKNG", "TJX", "ABNB", "GM", "F"],
+    "Consumer Staples": ["WMT", "COST", "PG", "KO", "PEP", "PM", "MDLZ", "CL", "MO", "TGT"],
+    "Health Care": ["LLY", "UNH", "JNJ", "ABBV", "MRK", "TMO", "ABT", "PFE", "AMGN", "ISRG", "DHR", "BMY", "GILD", "VRTX", "CVS", "MDT"],
+    "Financials": ["BRK-B", "JPM", "V", "MA", "BAC", "WFC", "GS", "MS", "AXP", "C", "BLK", "SCHW", "SPGI", "PGR", "CB", "PYPL", "COIN"],
+    "Industrials": ["GE", "CAT", "RTX", "HON", "UNP", "BA", "UPS", "DE", "LMT", "UBER", "ETN", "ADP", "FDX", "MMM"],
+    "Energy": ["XOM", "CVX", "COP", "SLB", "EOG", "OXY", "MPC"],
+    "Utilities": ["NEE", "SO", "DUK", "CEG", "VST"],
+    "Real Estate": ["PLD", "AMT", "EQIX", "SPG", "O"],
+    "Materials": ["LIN", "SHW", "FCX", "NEM", "APD"]
+  }
+}
